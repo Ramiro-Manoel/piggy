@@ -48,6 +48,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /cards/sync", h.syncCards)
 	mux.HandleFunc("POST /cards/{cardID}/transactions/sync", h.syncCardTransactions)
 	mux.HandleFunc("GET /cards/{cardID}/invoices", h.listCardInvoices)
+	mux.HandleFunc("POST /cards/{cardID}/invoices/sync", h.syncCardInvoices)
 
 	mux.HandleFunc("GET /invoices/{invoiceID}/transactions", h.listInvoiceTransactions)
 }

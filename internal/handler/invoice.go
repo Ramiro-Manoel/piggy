@@ -18,6 +18,14 @@ func (h *Handler) listCardInvoices(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, invoices)
 }
 
+func (h *Handler) syncCardInvoices(w http.ResponseWriter, r *http.Request) {
+	if err := h.invoiceSvc.Sync(r.PathValue("cardID")); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *Handler) listInvoiceTransactions(w http.ResponseWriter, r *http.Request) {
 	transactions, err := h.cardTransactionSvc.List(transaction.CardFilter{
 		InvoiceIDs: []string{r.PathValue("invoiceID")},

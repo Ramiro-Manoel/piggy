@@ -42,7 +42,7 @@ func main() {
 
 	accountSvc := account.NewService(accountRepo, financeProvider)
 	cardSvc := card.NewService(cardRepo, financeProvider)
-	invoiceSvc := invoice.NewService(invoiceRepo)
+	invoiceSvc := invoice.NewService(invoiceRepo, financeProvider, cardSvc)
 	accountTransactionSvc := transaction.NewAccountService(accountTransactionRepo, financeProvider, accountSvc)
 	cardTransactionSvc := transaction.NewCardService(cardTransactionRepo, financeProvider, cardSvc, invoiceSvc)
 	categorySvc := category.NewService(categoryRepo)

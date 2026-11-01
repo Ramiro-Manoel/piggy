@@ -35,4 +35,5 @@ type cardService interface {
 
 type invoiceService interface {
 	List(invoice.Filter) ([]invoice.Invoice, error)
+	Sync(string) error
 }

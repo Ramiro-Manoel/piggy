@@ -52,7 +52,6 @@ func toCards(pas []pluggyAccount) ([]card.Card, error) {
 	return cards, nil
 }
 
-// dayFromDate devolve nil quando a data não veio (null no JSON vira "").
 func dayFromDate(date string) (*int, error) {
 	if date == "" {
 		return nil, nil
