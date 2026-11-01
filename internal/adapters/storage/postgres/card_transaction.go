@@ -34,7 +34,7 @@ func NewCardTransactionRepository(db *pgxpool.Pool) *cardTransactionRepository {
 	return &cardTransactionRepository{db: db}
 }
 
-func (r *cardTransactionRepository) Create(t transaction.CardTransaction) error {
+func (r *cardTransactionRepository) Save(t transaction.CardTransaction) error {
 	_, err := r.db.Exec(context.Background(), `
 		INSERT INTO card_transactions (
 			id, external_id, source, description, amount,
@@ -42,7 +42,13 @@ func (r *cardTransactionRepository) Create(t transaction.CardTransaction) error 
 		) VALUES (
 		 	$1, $2, $3, $4, $5,
 			$6, $7, $8, $9, $10)
-			ON CONFLICT (external_id, source) WHERE external_id IS NOT NULL DO NOTHING
+			ON CONFLICT (external_id, source) WHERE external_id IS NOT NULL DO UPDATE SET
+				description        = EXCLUDED.description,
+				amount             = EXCLUDED.amount,
+				date               = EXCLUDED.date,
+				invoice_id         = EXCLUDED.invoice_id,
+				installment_number = EXCLUDED.installment_number,
+				total_installments = EXCLUDED.total_installments
 		`,
 		t.ID, t.Ref.ExternalID, t.Ref.Source, t.Description, t.Amount,
 		t.Date, t.CategoryID, t.InvoiceID, t.InstallmentNumber, t.TotalInstallments)

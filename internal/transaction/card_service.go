@@ -24,7 +24,7 @@ func NewCardService(repo cardRepository, provider cardFinanceProvider, card card
 
 func (s *cardService) Create(t CardTransaction) error {
 	t.ID = uuid.NewString()
-	return s.repo.Create(t)
+	return s.repo.Save(t)
 }
 
 func (s *cardService) Read(id string) (CardTransaction, error) {

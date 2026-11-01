@@ -21,7 +21,7 @@ func NewAccountService(repo accountRepository, provider accountFinanceProvider, 
 
 func (s *accountService) Create(t AccountTransaction) error {
 	t.ID = uuid.NewString()
-	return s.repo.Create(t)
+	return s.repo.Save(t)
 }
 
 func (s *accountService) Read(id string) (AccountTransaction, error) {

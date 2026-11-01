@@ -30,11 +30,14 @@ func NewAccountTransactionRepository(db *pgxpool.Pool) *accountTransactionReposi
 	return &accountTransactionRepository{db: db}
 }
 
-func (r *accountTransactionRepository) Create(t transaction.AccountTransaction) error {
+func (r *accountTransactionRepository) Save(t transaction.AccountTransaction) error {
 	_, err := r.db.Exec(context.Background(), `
 		INSERT INTO account_transactions (id, external_id, source, description, amount, date, category_id, account_id)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-			ON CONFLICT (external_id, source) WHERE external_id IS NOT NULL DO NOTHING
+			ON CONFLICT (external_id, source) WHERE external_id IS NOT NULL DO UPDATE SET
+				description = EXCLUDED.description,
+				amount      = EXCLUDED.amount,
+				date        = EXCLUDED.date
 		`, t.ID, t.Ref.ExternalID, t.Ref.Source, t.Description, t.Amount, t.Date, t.CategoryID, t.AccountID)
 
 	return err

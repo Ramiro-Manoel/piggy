@@ -14,7 +14,15 @@ func NewAccountTransactionRepository() *accountTransactionRepository {
 	return &accountTransactionRepository{transactions: make([]transaction.AccountTransaction, 0)}
 }
 
-func (r *accountTransactionRepository) Create(t transaction.AccountTransaction) error {
+func (r *accountTransactionRepository) Save(t transaction.AccountTransaction) error {
+	for i := range r.transactions {
+		if r.transactions[i].Ref == t.Ref {
+			t.ID = r.transactions[i].ID
+			t.CategoryID = r.transactions[i].CategoryID
+			r.transactions[i] = t
+			return nil
+		}
+	}
 	r.transactions = append(r.transactions, t)
 	return nil
 }
