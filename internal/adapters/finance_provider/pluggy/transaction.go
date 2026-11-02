@@ -10,12 +10,12 @@ import (
 )
 
 func (c *client) FetchAccountTransactions(accountID string) ([]transaction.AccountTransaction, error) {
-	transactionsResp, err := c.fetchTransactions(accountID)
+	transactions, err := c.fetchTransactions(accountID)
 	if err != nil {
 		return []transaction.AccountTransaction{}, err
 	}
 
-	return toAccountTransactions(transactionsResp.Results)
+	return toAccountTransactions(transactions)
 }
 
 func toAccountTransaction(pt pluggyTransaction) (transaction.AccountTransaction, error) {
@@ -48,12 +48,12 @@ func toAccountTransactions(pts []pluggyTransaction) ([]transaction.AccountTransa
 }
 
 func (c *client) FetchCardTransactions(accountID string) ([]transaction.CardTransaction, error) {
-	transactionsResp, err := c.fetchTransactions(accountID)
+	transactions, err := c.fetchTransactions(accountID)
 	if err != nil {
 		return []transaction.CardTransaction{}, err
 	}
 
-	return toCardTransactions(transactionsResp.Results)
+	return toCardTransactions(transactions)
 }
 
 func toCardTransaction(pt pluggyTransaction) (transaction.CardTransaction, error) {

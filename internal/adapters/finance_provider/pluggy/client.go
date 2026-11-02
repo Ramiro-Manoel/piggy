@@ -119,22 +119,29 @@ func (c *client) fetchAccounts(itemID string, t accountType) (accountsResponse, 
 	return accountsResp, nil
 }
 
-func (c *client) fetchTransactions(accountID string) (transactionsResponse, error) {
+func (c *client) fetchTransactions(accountID string) ([]pluggyTransaction, error) {
 	url := baseURL + transactionsPath + "?accountId=" + accountID
 
-	resp, err := c.get(url)
-	if err != nil {
-		return transactionsResponse{}, err
-	}
-	defer resp.Body.Close()
+	var allTransactions []pluggyTransaction
+	for {
+		page, err := c.get(url)
+		if err != nil {
+			return []pluggyTransaction{}, err
+		}
 
-	var transactionsResp transactionsResponse
-	err = json.NewDecoder(resp.Body).Decode(&transactionsResp)
-	if err != nil {
-		return transactionsResponse{}, err
-	}
+		var transactionsResp transactionsResponse
+		err = json.NewDecoder(page.Body).Decode(&transactionsResp)
+		page.Body.Close()
+		if err != nil {
+			return []pluggyTransaction{}, err
+		}
 
-	return transactionsResp, nil
+		allTransactions = append(allTransactions, transactionsResp.Results...)
+		if transactionsResp.Next == nil {
+			return allTransactions, nil
+		}
+		url = baseURL + transactionsPath + *transactionsResp.Next
+	}
 }
 
 func (c *client) fetchBills(accountID string) (billsResponse, error) {

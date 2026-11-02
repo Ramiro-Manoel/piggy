@@ -24,6 +24,7 @@ type authResponse struct {
 
 type transactionsResponse struct {
 	Results []pluggyTransaction `json:"results"`
+	Next    *string             `json:"next"`
 }
 
 type pluggyTransaction struct {
