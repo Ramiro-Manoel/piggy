@@ -12,6 +12,7 @@ type Handler struct {
 	accountSvc            accountService
 	cardSvc               cardService
 	invoiceSvc            invoiceService
+	refreshSvc            refreshService
 	institutionID         string
 }
 
@@ -22,6 +23,7 @@ func NewHandler(
 	accountSvc accountService,
 	cardSvc cardService,
 	invoiceSvc invoiceService,
+	refreshSvc refreshService,
 	institutionID string,
 ) *Handler {
 	return &Handler{
@@ -31,11 +33,14 @@ func NewHandler(
 		accountSvc:            accountSvc,
 		cardSvc:               cardSvc,
 		invoiceSvc:            invoiceSvc,
+		refreshSvc:            refreshSvc,
 		institutionID:         institutionID,
 	}
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("POST /sync", h.sync)
+
 	mux.HandleFunc("GET /accounts", h.listAccounts)
 	mux.HandleFunc("POST /accounts/sync", h.syncAccounts)
 	mux.HandleFunc("GET /accounts/{accountID}/transactions", h.listAccountTransactions)

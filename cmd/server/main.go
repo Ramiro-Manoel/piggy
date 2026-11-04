@@ -13,6 +13,7 @@ import (
 	"github.com/Ramiro-Manoel/piggy/internal/category"
 	"github.com/Ramiro-Manoel/piggy/internal/handler"
 	"github.com/Ramiro-Manoel/piggy/internal/invoice"
+	"github.com/Ramiro-Manoel/piggy/internal/refresh"
 	"github.com/Ramiro-Manoel/piggy/internal/transaction"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
@@ -46,8 +47,9 @@ func main() {
 	accountTransactionSvc := transaction.NewAccountService(accountTransactionRepo, financeProvider, accountSvc)
 	cardTransactionSvc := transaction.NewCardService(cardTransactionRepo, financeProvider, cardSvc, invoiceSvc)
 	categorySvc := category.NewService(categoryRepo)
+	refreshSvc := refresh.NewService(accountSvc, cardSvc, accountTransactionSvc, invoiceSvc, cardTransactionSvc)
 
-	handler := handler.NewHandler(accountTransactionSvc, cardTransactionSvc, categorySvc, accountSvc, cardSvc, invoiceSvc, os.Getenv("PLUGGY_INSTITUTION_ID"))
+	handler := handler.NewHandler(accountTransactionSvc, cardTransactionSvc, categorySvc, accountSvc, cardSvc, invoiceSvc, refreshSvc, os.Getenv("PLUGGY_INSTITUTION_ID"))
 
 	mux := http.NewServeMux()
 	handler.RegisterRoutes(mux)

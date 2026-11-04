@@ -37,3 +37,7 @@ type invoiceService interface {
 	List(invoice.Filter) ([]invoice.Invoice, error)
 	Sync(string) error
 }
+
+type refreshService interface {
+	Sync(string) error
+}
